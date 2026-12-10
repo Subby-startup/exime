@@ -133,7 +133,8 @@ export interface VisualIdiomQuestion {
   subMode: "idiom" | "vocab";
   examTag: string;
   slug: string;
-  imageUrl: string;
+  imageUrl?: string;
+  imagePath?: string;
   idiomOrWord: string;
   literalSceneHint?: string;
   prompt: string;

@@ -84,7 +84,7 @@ export async function GET() {
   if (!doc) {
     const referralCode = await generateUniqueReferralCode();
     const ownerName = await resolveOwnerName(userId);
-    const created = await UserProgress.create({
+    await UserProgress.create({
       userId,
       xp: 0,
       streak: 0,
@@ -103,7 +103,7 @@ export async function GET() {
       ownerName,
       referralCode,
     });
-    doc = created.toObject();
+    doc = await UserProgress.findOne({ userId }).lean();
   } else if (!doc.referralCode) {
     const referralCode = await generateUniqueReferralCode();
     const ownerName = await resolveOwnerName(userId);
@@ -132,7 +132,7 @@ export async function GET() {
   return NextResponse.json({
     authenticated: true,
     mode: "mongodb",
-    progress: serializeProgress(doc),
+    progress: doc ? serializeProgress(doc) : null,
   });
 }
 

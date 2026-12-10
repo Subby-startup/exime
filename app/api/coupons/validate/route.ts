@@ -30,7 +30,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           valid: false,
-          error: "Database not connected. Configure MONGODB_URI to validate coupons.",
+          error:
+            "Database not connected. Configure MONGODB_URI to validate coupons.",
         },
         { status: 503 }
       );
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     if (!coupon) {
       const owner = await UserProgress.findOne({ referralCode: code }).lean();
       if (owner) {
-        const created = await Coupon.create({
+        await Coupon.create({
           code,
           type: "user",
           ownerUserId: owner.userId,
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
           usageCount: 0,
           isActive: true,
         });
-        coupon = created.toObject();
+        coupon = await Coupon.findOne({ code }).lean();
       }
     }
 
@@ -65,7 +66,10 @@ export async function POST(request: Request) {
 
     if (userId && coupon.ownerUserId === userId) {
       return NextResponse.json(
-        { valid: false, error: "You cannot apply your own referral code." },
+        {
+          valid: false,
+          error: "You cannot apply your own referral code.",
+        },
         { status: 400 }
       );
     }
