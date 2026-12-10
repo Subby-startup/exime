@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
-
+import { Analytics } from "@vercel/analytics/next"
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
@@ -58,6 +58,7 @@ export default function RootLayout({
         <body
           className={`${inter.className} min-h-[100dvh] bg-[#09090B] text-[#E2E8F0] antialiased`}
         >
+          <Analytics/>
           {children}
         </body>
       </html>
