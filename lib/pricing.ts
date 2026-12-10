@@ -1,0 +1,6 @@
+export const PRO_ORIGINAL_PRICE_INR = 199;
+export const PRO_DISCOUNT_PERCENT = 10;
+export const PRO_DISCOUNT_AMOUNT_INR = 20;
+export const PRO_FINAL_PRICE_INR = 179;
+export const USER_REFERRAL_REWARD_INR = 25;
+export const INFLUENCER_REFERRAL_REWARD_INR = 99;
