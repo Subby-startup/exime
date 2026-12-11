@@ -347,7 +347,8 @@ export function GameShell({ topic }: GameShellProps) {
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#09090B]">
       {/* Top Focused Game Header */}
-      <header className="shrink-0 border-b border-white/10 bg-[#09090B]/95 px-4 py-3 backdrop-blur-xl">
+     {/* Top Focused Game Header */}
+      <header className="shrink-0 border-b border-white/10 bg-[#09090B]/95 px-3.5 py-2 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-[480px] items-center gap-2.5">
           <button
             type="button"
@@ -395,8 +396,13 @@ export function GameShell({ topic }: GameShellProps) {
         </div>
       </header>
 
-      {/* Main Scrollable Focused 480px Stage */}
-      <main className="flex-1 overflow-y-auto overscroll-contain px-4 py-3.5">
+    {/* Main Single-Screen Focused 480px Stage */}
+      <main className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-2">
+        <div
+          className={`mx-auto w-full max-w-[480px] space-y-2.5 ${
+            feedback ? "pb-24" : "pb-2"
+          }`}
+        ></div>
         <div className="mx-auto w-full max-w-[480px] space-y-3.5 pb-28">
           <MascotStage
             persona={isRecovery ? "judge" : topic.persona}

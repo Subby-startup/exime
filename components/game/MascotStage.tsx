@@ -425,15 +425,27 @@ export function MascotStage({
   reactionTick,
   customLine,
 }: MascotStageProps) {
-  const [mediaFailed, setMediaFailed] = useState<Record<string, boolean>>({});
+  const [failedAssets, setFailedAssets] = useState<Record<string, boolean>>({});
 
-  const mediaPath = useMemo(() => {
+  // Ordered candidate media paths: MP4 video first, then GIF, then SVG fallback.
+  const mediaCandidates = useMemo(() => {
+    const base = `/assets/mascots/${persona}`;
     if (mood === "impatient") {
       const variant = (reactionTick % 2) + 1;
-      return `/assets/mascots/${persona}/impatient-${variant}.gif`;
+      return [
+        { type: "video" as const, src: `${base}/impatient-${variant}.mp4` },
+        { type: "video" as const, src: `${base}/impatient.mp4` },
+        { type: "image" as const, src: `${base}/impatient-${variant}.gif` },
+        { type: "image" as const, src: `${base}/impatient.gif` },
+      ];
     }
-    return `/assets/mascots/${persona}/${mood}.gif`;
+    return [
+      { type: "video" as const, src: `${base}/${mood}.mp4` },
+      { type: "image" as const, src: `${base}/${mood}.gif` },
+    ];
   }, [persona, mood, reactionTick]);
+
+  const activeMedia = mediaCandidates.find((m) => !failedAssets[m.src]);
 
   const lines = PERSONA_LINES[persona][mood];
   const line =
@@ -444,58 +456,91 @@ export function MascotStage({
   const isS = mood === "sad";
   const isI = mood === "impatient";
 
-  const badgeCls = isH
-    ? "bg-[#10B981]/20 text-[#10B981]"
+  const frameBorderCls = isH
+    ? "border-[#10B981]/35 shadow-[0_0_24px_-10px_rgba(16,185,129,0.35)]"
     : isS
-    ? "bg-[#EF4444]/20 text-[#EF4444]"
+    ? "border-[#EF4444]/35 shadow-[0_0_24px_-10px_rgba(239,68,68,0.35)]"
     : isI
-    ? "bg-[#F97316]/20 text-[#F97316]"
-    : "bg-white/10 text-[#94A3B8]";
+    ? "border-[#F97316]/35 shadow-[0_0_24px_-10px_rgba(249,115,22,0.35)]"
+    : "border-white/10";
+
+  const badgeCls = isH
+    ? "border-[#10B981]/40 bg-[#09090B]/80 text-[#10B981]"
+    : isS
+    ? "border-[#EF4444]/40 bg-[#09090B]/80 text-[#EF4444]"
+    : isI
+    ? "border-[#F97316]/40 bg-[#09090B]/80 text-[#F97316]"
+    : "border-white/15 bg-[#09090B]/80 text-[#94A3B8]";
 
   const bubbleCls = isH
-    ? "border-[#10B981]/50 bg-[#10B981]/15 text-emerald-200"
+    ? "border-[#10B981]/40 bg-[#09090B]/85 text-emerald-200"
     : isS
-    ? "border-[#EF4444]/50 bg-[#EF4444]/15 text-red-200"
+    ? "border-[#EF4444]/40 bg-[#09090B]/85 text-red-200"
     : isI
-    ? "border-[#F97316]/50 bg-[#F97316]/15 text-orange-200"
-    : "border-white/12 bg-[#141417] text-[#E2E8F0]";
+    ? "border-[#F97316]/40 bg-[#09090B]/85 text-orange-200"
+    : "border-white/12 bg-[#09090B]/85 text-[#E2E8F0]";
 
-  const showCustomMedia = !mediaFailed[mediaPath];
+  const markFailed = (src: string) => {
+    setFailedAssets((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  };
 
   return (
-    <div className="flex w-full items-center gap-3 rounded-2xl border border-white/12 bg-[#141417]/90 px-3.5 py-2">
-      <div className="relative flex h-[74px] w-[74px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#09090B]">
-        {showCustomMedia ? (
+    <div
+      className={`relative w-full shrink-0 overflow-hidden rounded-2xl border bg-[#09090B] transition-colors duration-300 ${frameBorderCls}`}
+    >
+      {/* Centered 16:9 Stage capped in height so question & options fit on 1 screen */}
+      <div className="relative mx-auto aspect-video h-[136px] max-w-full overflow-hidden bg-[#09090B] sm:h-[158px]">
+        {activeMedia?.type === "video" ? (
+          <video
+            key={activeMedia.src}
+            src={activeMedia.src}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            onError={() => markFailed(activeMedia.src)}
+            className="h-full w-full object-cover object-center"
+          />
+        ) : activeMedia?.type === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={mediaPath}
+            key={activeMedia.src}
+            src={activeMedia.src}
             alt={`${persona} ${mood}`}
-            onError={() =>
-              setMediaFailed((prev) => ({ ...prev, [mediaPath]: true }))
-            }
-            className="h-full w-full object-cover"
+            onError={() => markFailed(activeMedia.src)}
+            className="h-full w-full object-cover object-center"
           />
         ) : (
-          <PersonaSvg persona={persona} mood={mood} />
+          <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_center,#18181b_0%,#09090B_75%)]">
+            <div className="h-24 w-24 sm:h-28 sm:w-28">
+              <PersonaSvg persona={persona} mood={mood} />
+            </div>
+          </div>
         )}
+
+        {/* Seamless Obsidian (#09090B) Edge Blending on all 4 sides */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,#09090B_95%)]" />
       </div>
 
-      <div className="min-w-0 flex-1">
-        <span
-          className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold tracking-wider ${badgeCls}`}
-        >
-          {badge}
-        </span>
-        <motion.div
-          key={`${persona}-${mood}-${reactionTick}`}
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.2 }}
-          className={`mt-1 rounded-xl border px-3 py-2 text-xs font-medium leading-snug sm:text-sm ${bubbleCls}`}
-        >
-          &ldquo;{line}&rdquo;
-        </motion.div>
-      </div>
+      {/* Bottom Scrim + Overlaid Compact Speech Pill */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#09090B] via-[#09090B]/70 to-transparent" />
+
+      <span
+        className={`absolute left-2.5 top-2 z-10 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-extrabold tracking-wider backdrop-blur-md ${badgeCls}`}
+      >
+        {badge}
+      </span>
+
+      <motion.div
+        key={`${persona}-${mood}-${reactionTick}`}
+        initial={{ opacity: 0, y: 3 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className={`absolute inset-x-2.5 bottom-2 z-10 truncate rounded-xl border px-3 py-1 text-center text-[11px] font-medium backdrop-blur-md sm:text-xs ${bubbleCls}`}
+      >
+        &ldquo;{line}&rdquo;
+      </motion.div>
     </div>
   );
 }
